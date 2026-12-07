@@ -90,7 +90,7 @@ export function registerTools(server: McpServer, core: Core, studio?: string): v
     {
       title: "Queue Vids generations",
       description:
-        "Queue one clip or still per scene in a Google Vids video (one Vids video per project, one scene per clip). Video clips use Vids' Omni model (3-10 s, 720p or 1080p): text with up to 3 reference images and/or a stock avatar (Criar), from a first frame (Animar), or carrying on the previous scene (chain_previous → Estender). Stills use Gerar uma imagem. Runs one at a time with human-like pauses; every video clip uses the account's Vids generation quota and Vids shows no price, so tell the user how many clips will be made before calling. Returns job ids at once; use vids_wait for the files.",
+        "Queue one clip or still per scene in a Google Vids video (one Vids video per project, one scene per clip). Video clips use Vids' Omni model (3-10 s, 720p or 1080p): text with up to 3 reference images and/or a stock avatar, from a first frame (Animate), or carrying on the previous scene (chain_previous → Extend). Stills use Generate an image. Runs one at a time with human-like pauses; every video clip uses the account's Vids generation quota and Vids shows no price, so tell the user how many clips will be made before calling. Returns job ids at once; use vids_wait for the files.",
       inputSchema: shapes.generate,
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     },
@@ -125,7 +125,7 @@ export function registerTools(server: McpServer, core: Core, studio?: string): v
     {
       title: "Retry failed Vids jobs",
       description:
-        "Put failed jobs back in the queue with the same settings and file names (default: all failed jobs). An image batch that finished with some stills failed (its job lists failed_scenes) only makes those again, under their own scene numbers. A clip that failed after Gerar may already have used quota: check the project's Vids video first.",
+        "Put failed jobs back in the queue with the same settings and file names (default: all failed jobs). An image batch that finished with some stills failed (its job lists failed_scenes) only makes those again, under their own scene numbers. A clip that failed after Generate may already have used quota: check the project's Vids video first.",
       inputSchema: shapes.retry,
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     },
@@ -148,7 +148,7 @@ export function registerTools(server: McpServer, core: Core, studio?: string): v
     {
       title: "Export a whole Vids video",
       description:
-        "Render a whole Vids video as MP4 (Arquivo → Baixar → Vídeo MP4) and save it in a project folder: a project of this tool by name, or any video in the account by its exact title. No generation, no quota. Single clips are already downloaded by vids_generate.",
+        "Render a whole Vids video as MP4 (File → Download → MP4 video) and save it in a project folder: a project of this tool by name, or any video in the account by its exact title. No generation, no quota. Single clips are already downloaded by vids_generate.",
       inputSchema: shapes.download,
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     },
@@ -160,7 +160,7 @@ export function registerTools(server: McpServer, core: Core, studio?: string): v
     {
       title: "Batch of stills",
       description:
-        "Make up to 50 stills in one job with Vids' Gerar uma imagem, one after another in the project's video, saved as scene-NN. Vids takes no reference picture for stills, so repeat the full description of a recurring character in each scene. A still that fails does not stop the rest; vids_retry makes just the failed ones again. Returns a job id; use vids_wait.",
+        "Make up to 50 stills in one job with Vids' Generate an image, one after another in the project's video, saved as scene-NN. Vids takes no reference picture for stills, so repeat the full description of a recurring character in each scene. A still that fails does not stop the rest; vids_retry makes just the failed ones again. Returns a job id; use vids_wait.",
       inputSchema: shapes.agent,
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     },
@@ -172,7 +172,7 @@ export function registerTools(server: McpServer, core: Core, studio?: string): v
     {
       title: "Edit a clip with Omni",
       description:
-        "Change a clip on this computer with Vids' Editar tab (Omni video-to-video): relight it, change the weather or background, remove or restyle objects. The clip is uploaded, edited and the result saved as edit-NN.mp4. Uses Vids generation quota, so ask the user first. Queued; use vids_wait.",
+        "Change a clip on this computer with Vids' Edit tab (Omni video-to-video): relight it, change the weather or background, remove or restyle objects. The clip is uploaded, edited and the result saved as edit-NN.mp4. Uses Vids generation quota, so ask the user first. Queued; use vids_wait.",
       inputSchema: shapes.edit,
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     },
@@ -184,7 +184,7 @@ export function registerTools(server: McpServer, core: Core, studio?: string): v
     {
       title: "Carry a clip on",
       description:
-        "Make the next clip of a shot with Vids' Estender tab: a clip on this computer is uploaded and Omni continues it from where it ends, saved as shot-NN.mp4. Inside one vids_generate call, chain_previous does the same for the scene before. Uses Vids generation quota, so ask the user first. Queued; use vids_wait.",
+        "Make the next clip of a shot with Vids' Extend tab: a clip on this computer is uploaded and Omni continues it from where it ends, saved as shot-NN.mp4. Inside one vids_generate call, chain_previous does the same for the scene before. Uses Vids generation quota, so ask the user first. Queued; use vids_wait.",
       inputSchema: shapes.continue_shot,
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     },
@@ -196,7 +196,7 @@ export function registerTools(server: McpServer, core: Core, studio?: string): v
     {
       title: "Create a reusable character",
       description:
-        "Create a character kept on this computer: a portrait plus its written look. Give `describe` and Vids draws the portrait (Gerar uma imagem), or `image` for a picture you have. Scenes then pass 'asset:<name>' in reference_images: the portrait goes in as an ingredient and the look is quoted in the prompt, so it stays the same in every scene. For Vids' own talking avatars use a scene's `avatar` instead.",
+        "Create a character kept on this computer: a portrait plus its written look. Give `describe` and Vids draws the portrait (Generate an image), or `image` for a picture you have. Scenes then pass 'asset:<name>' in reference_images: the portrait goes in as an ingredient and the look is quoted in the prompt, so it stays the same in every scene. For Vids' own talking avatars use a scene's `avatar` instead.",
       inputSchema: shapes.character,
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     },

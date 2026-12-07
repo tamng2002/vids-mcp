@@ -13,8 +13,8 @@ export interface SceneParams {
   first_frame?: string;
   reference_images?: string[];
   avatar?: string;
-  image_style?: "Fotografia" | "Fundo" | "Arte vetorial" | "Sketch" | "Aquarela" | "Cyberpunk" | "Sem estilo";
-  // Local clip files: Editar changes one, Estender carries one on.
+  image_style?: "Photography" | "Background" | "Vector Art" | "Sketch" | "Watercolor" | "Cyberpunk" | "None";
+  // Local clip files: Edit changes one, Extend carries one on.
   edit_video?: string;
   extend_video?: string;
   chain_from?: string;
@@ -130,7 +130,7 @@ export class JobQueue {
         } catch (err) {
           job.error = err instanceof Error ? err.message : String(err);
           // A stuck generation is already cancelled and asked again inside the job. Nothing else is retried on its own:
-          // a failure after Gerar may still have used the account's Vids quota.
+          // a failure after Generate may still have used the account's Vids quota.
           job.status = "failed";
         }
         job.finishedAt = new Date().toISOString();

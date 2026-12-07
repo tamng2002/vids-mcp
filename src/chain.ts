@@ -13,7 +13,7 @@ export async function duration(file: string): Promise<number> {
   return Number(stdout.trim());
 }
 
-// Vids' Estender hands back the source clip AND its continuation as one file (3 s + 3 s came back as 6.0 s, opening on
+// Vids' Extend hands back the source clip AND its continuation as one file (3 s + 3 s came back as 6.0 s, opening on
 // the source's first frame; 2026-10-28). Cutting the source's length off the front leaves only the new part, so a film
 // made of scene-01 + scene-02 does not play scene-01 twice. Re-encoded so the cut lands on the exact frame.
 export async function dropHead(full: string, source: string, out: string): Promise<{ file: string; kept: number } | undefined> {

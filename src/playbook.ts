@@ -9,7 +9,7 @@ export const PLAYBOOK = {
     "If an image batch finishes with \"still failed: scene ...\" in its note, call vids_retry with its job id: only those stills are made again.",
     "No call blocks for more than about 45 s. A reply with still_working and a task_id means Vids is still busy with it: pass the task_id to vids_wait, and never repeat the call.",
   ],
-  model: "Omni is the only video model in Vids: 3-10 s per clip, 720p or 1080p, 16:9 or 9:16. Stills come from Gerar uma imagem (16:9, 9:16 or 1:1, seven styles), which takes no reference picture.",
+  model: "Omni is the only video model in Vids: 3-10 s per clip, 720p or 1080p, 16:9 or 9:16. Stills come from Generate an image (16:9, 9:16 or 1:1, seven styles), which takes no reference picture.",
   prompt_order: "subject and action -> shot size and camera move -> location -> visual style -> lighting -> sound/dialogue",
   prompt_rules: [
     "One continuous shot per scene, one camera move per scene. Portuguese or English both work.",
@@ -19,9 +19,9 @@ export const PLAYBOOK = {
     "Give a shot ONE specific action with a beginning and an end; a continuous activity in close-up loops aimlessly.",
   ],
   continuity: [
-    "chain_previous: true carries the previous scene's clip on with Vids' Estender tab, for one continuous take across clips.",
-    "first_frame animates from a picture (Animar): make the still first with type 'image', then use its file.",
-    "reference_images (max 3, Vids' Ingredientes) keep a person or product consistent; 'asset:<name>' uses a character from vids_character.",
+    "chain_previous: true carries the previous scene's clip on with Vids' Extend tab, for one continuous take across clips.",
+    "first_frame animates from a picture (Animate): make the still first with type 'image', then use its file.",
+    "reference_images (max 3) keep a person or product consistent; 'asset:<name>' uses a character from vids_character.",
     "avatar puts one of Vids' stock avatars (vids_status lists them) in the clip.",
   ],
 };

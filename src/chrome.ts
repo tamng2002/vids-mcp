@@ -100,16 +100,16 @@ export async function getVidsPage(): Promise<Page> {
 
 export const signedOut = (page: Page) => /accounts\.google\.com/.test(page.url());
 
-// Every step finds Vids' buttons by their Portuguese (Brazil) names, mapped live on 2026-10-28. Unlike Flow, Vids
+// Every step finds Vids' buttons by their English names, mapped live in 2026-12-06. Unlike Flow, Vids
 // ignores ?hl= (an hl=en address still showed pt-BR), so the account's own language decides, and a page in any other
 // language is stopped with a clear message instead of failing on the first missing button.
-export async function ensurePortuguese(page: Page): Promise<void> {
+export async function ensureEnglish(page: Page): Promise<void> {
   if (!VIDS_HOSTS.test(page.url())) return;
   const lang = await page.evaluate(() => document.documentElement.lang).catch(() => "");
-  if (lang && !/^pt\b/i.test(lang)) {
+  if (lang && !/^en\b/i.test(lang)) {
     throw new Error(
-      `Google Vids is showing in "${lang}". vids-mcp finds Vids' buttons by their Portuguese (Brazil) names. ` +
-        `Set the Google account's language to Português (Brasil) at myaccount.google.com/language, then try again.`,
+      `Google Vids is showing in "${lang}". vids-mcp finds Vids' buttons by their English names. ` +
+        `Set the Google account's language to English at myaccount.google.com/language, then try again.`,
     );
   }
 }

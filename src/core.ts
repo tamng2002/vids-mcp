@@ -20,14 +20,14 @@ const sceneSchema = z.object({
   aspect_ratio: z.enum(["16:9", "9:16", "1:1"]).optional().describe("Video: 16:9 or 9:16. Images also 1:1. Default 16:9."),
   duration: z.number().int().min(3).max(10).optional().describe("Video length in seconds, 3-10. Default 10."),
   resolution: z.enum(["720p", "1080p"]).optional().describe("Video resolution. Default: what Vids is set to (720p)."),
-  first_frame: z.string().optional().describe("Absolute image path: the clip animates from this picture (Vids' Animar tab). References and avatar are ignored then."),
+  first_frame: z.string().optional().describe("Absolute image path: the clip animates from this picture (Vids' Animate tab). References and avatar are ignored then."),
   reference_images: z
     .array(z.string())
     .max(3)
     .optional()
-    .describe("Up to 3 ingredients (Vids' Ingredientes): absolute image paths, or 'asset:<name>' for a character from vids_characters."),
+    .describe("Up to 3 ingredients: absolute image paths, or 'asset:<name>' for a character from vids_characters."),
   avatar: z.string().optional().describe("A Vids stock avatar to put in the clip, by name (e.g. 'Sofia', 'Levi'); see vids_status avatars."),
-  image_style: z.enum(IMAGE_STYLES).optional().describe("Images only: Vids' image style. Default 'Sem estilo'."),
+  image_style: z.enum(IMAGE_STYLES).optional().describe("Images only: Vids' image style. Default 'None'."),
   technique: z.string().optional().describe("Id from vids_techniques (e.g. 'orbit-360'); its exact phrase is appended to the prompt. One per scene."),
   reference_previous: z
     .boolean()
@@ -36,7 +36,7 @@ const sceneSchema = z.object({
   chain_previous: z
     .boolean()
     .optional()
-    .describe("Carry on the previous scene's clip with Vids' Estender (extend) tab, for one continuous take across the cut. Not valid on the first scene."),
+    .describe("Carry on the previous scene's clip with Vids' Extend tab, for one continuous take across the cut. Not valid on the first scene."),
 });
 
 // Raw shapes double as MCP input schemas and, wrapped in z.object, as HTTP body validators.
@@ -182,10 +182,10 @@ export const shapes = {
   },
   character: {
     name: z.string().min(1).max(60).describe("Character name; scenes then use it as 'asset:<name>' in reference_images."),
-    describe: z.string().max(1200).optional().describe("What the character looks like. Vids draws the portrait (Gerar uma imagem). Use this or `image`."),
+    describe: z.string().max(1200).optional().describe("What the character looks like. Vids draws the portrait ((Generate an image)). Use this or `image`."),
     image: z.string().min(1).optional().describe("A picture you already have instead of `describe`: absolute path."),
     aspect_ratio: z.enum(["9:16", "1:1", "16:9"]).optional().describe("Frame for a drawn portrait. Default 9:16."),
-    style: z.enum(IMAGE_STYLES).optional().describe("Image style for a drawn portrait. Default 'Sem estilo'."),
+    style: z.enum(IMAGE_STYLES).optional().describe("Image style for a drawn portrait. Default 'None'."),
   },
   techniques: { category: z.enum(["camera", "product", "transition", "image"]).optional() },
 };
@@ -477,7 +477,7 @@ export class LocalCore implements Core {
     return { output_dir, jobs: [jobView(job)] };
   }
 
-  // Vids' Estender tab carries a clip on from where it ends.
+  // Vids' Extend tab carries a clip on from where it ends.
   async continue_shot({ project, video, prompt, aspect_ratio, duration, resolution }: Args<"continue_shot">) {
     if (!existsSync(video)) throw new Error(`Clip not found: ${video}`);
     const output_dir = projectDir(project);

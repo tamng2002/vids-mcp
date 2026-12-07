@@ -3,7 +3,7 @@ export function getOpenApiSpec(origin: string = "https://vids-mcp.welldevs.com.b
     openapi: "3.1.0",
     info: {
       title: "Google Vids MCP API",
-      description: "API de geração, consulta e automação do Google Vids para ChatGPT e Claude.",
+      description: "API for generation, query and automation of Google Vids for ChatGPT and Claude.",
       version: "0.1.0"
     },
     servers: [
@@ -14,11 +14,11 @@ export function getOpenApiSpec(origin: string = "https://vids-mcp.welldevs.com.b
     paths: {
       "/api/health": {
         get: {
-          summary: "Verifica se o servidor MCP está ativo",
+          summary: "Check if the MCP server is active",
           operationId: "healthCheck",
           responses: {
             "200": {
-              description: "Servidor online",
+              description: "Server online",
               content: {
                 "application/json": {
                   schema: {
@@ -36,7 +36,7 @@ export function getOpenApiSpec(origin: string = "https://vids-mcp.welldevs.com.b
       },
       "/api/status": {
         post: {
-          summary: "Verifica a sessão do Google Vids, fila de jobs e projetos",
+          summary: "Check the Google Vids session, job queue and projects",
           operationId: "vidsStatus",
           requestBody: {
             required: false,
@@ -51,7 +51,7 @@ export function getOpenApiSpec(origin: string = "https://vids-mcp.welldevs.com.b
           },
           responses: {
             "200": {
-              description: "Status da sessão e fila",
+              description: "Session status and queue status",
               content: {
                 "application/json": {
                   schema: {
@@ -64,7 +64,7 @@ export function getOpenApiSpec(origin: string = "https://vids-mcp.welldevs.com.b
         }
       },
       "/api/generate": {
-        summary: "Enfileira a geração de clipes de vídeo ou imagens no Google Vids",
+        summary: "Queue clip or image generation in Google Vids",
         operationId: "vidsGenerate",
         post: {
           requestBody: {
@@ -75,7 +75,7 @@ export function getOpenApiSpec(origin: string = "https://vids-mcp.welldevs.com.b
                   type: "object",
                   required: ["project", "scenes"],
                   properties: {
-                    project: { type: "string", description: "Nome do projeto / vídeo" },
+                    project: { type: "string", description: "Project name / video" },
                     aspect: { type: "string", enum: ["16:9", "9:16"], default: "16:9" },
                     scenes: {
                       type: "array",
@@ -83,7 +83,7 @@ export function getOpenApiSpec(origin: string = "https://vids-mcp.welldevs.com.b
                         type: "object",
                         required: ["prompt"],
                         properties: {
-                          prompt: { type: "string", description: "Descrição visual da cena para o Omni" },
+                          prompt: { type: "string", description: "Visual description of the scene for Omni" },
                           duration_seconds: { type: "number", minimum: 3, maximum: 10, default: 6 },
                           type: { type: "string", enum: ["video", "still"], default: "video" }
                         }
@@ -96,7 +96,7 @@ export function getOpenApiSpec(origin: string = "https://vids-mcp.welldevs.com.b
           },
           responses: {
             "200": {
-              description: "IDs dos jobs criados",
+              description: "Job IDs created",
               content: {
                 "application/json": {
                   schema: {
@@ -110,7 +110,7 @@ export function getOpenApiSpec(origin: string = "https://vids-mcp.welldevs.com.b
       },
       "/api/wait": {
         post: {
-          summary: "Aguarda a conclusão dos jobs de vídeo",
+          summary: "Wait for completion of video jobs",
           operationId: "vidsWait",
           requestBody: {
             required: false,
@@ -131,7 +131,7 @@ export function getOpenApiSpec(origin: string = "https://vids-mcp.welldevs.com.b
           },
           responses: {
             "200": {
-              description: "Resultado dos jobs concluídos",
+              description: "Result of completed jobs",
               content: {
                 "application/json": {
                   schema: {
@@ -145,7 +145,7 @@ export function getOpenApiSpec(origin: string = "https://vids-mcp.welldevs.com.b
       },
       "/api/outputs": {
         post: {
-          summary: "Lista todos os vídeos e arquivos exportados",
+          summary: "List all videos and exported files",
           operationId: "vidsOutputs",
           requestBody: {
             required: false,
@@ -159,7 +159,7 @@ export function getOpenApiSpec(origin: string = "https://vids-mcp.welldevs.com.b
           },
           responses: {
             "200": {
-              description: "Lista de arquivos gerados",
+              description: "List of generated files",
               content: {
                 "application/json": {
                   schema: {

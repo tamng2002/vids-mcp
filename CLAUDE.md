@@ -28,7 +28,7 @@ queue, Studio panel, captions, assemble and narration came from there; the drive
 - One project = one Vids document, remembered in `~/.vids-mcp/projects.json` (name → edit URL). `vids.new` creates a
   new document on EVERY visit, so it is opened only for a project with no document yet.
 - Vids ignores `?hl=` (an hl=en address still showed pt-BR on 2026-10-28), so the account's language decides and
-  `ensurePortuguese` stops with a clear message on any other language.
+  `ensureEnglish` stops with a clear message on any other language.
 - A generated clip must be INSERTED (`Inserir`) or Vids discards it when the panel closes. After inserting, the clip's
   `<video>` plays from `rr*.c.drive.google.com/videoplayback` (MP4 720p); fetching that with the page's cookies gave
   206 video/mp4, so each clip is saved on its own. If no new source shows up, the whole document is exported instead
