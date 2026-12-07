@@ -1,68 +1,68 @@
-// Drives Google Vids (docs.google.com/videos) through its real UI, in pt-BR. Every name below was read off the live
-// page (2026-10-22 in the earlier API - Vids-new project, re-checked 2026-10-28); see VIDS-MAP.md.
+// Drives Google Vids (docs.google.com/videos) through its real UI, in English. Every name below was read off the live
+// page (Vids in English via account language setting, 2026-12-06); see VIDS-MAP.md.
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { extname, join } from "node:path";
 import type { FileChooser, Locator, Page } from "playwright-core";
-import { ensurePortuguese, getContext, getVidsPage, HOME_DIR, signedOut, VIDS_HOME, VIDS_NEW } from "./chrome.js";
+import { ensureEnglish, getContext, getVidsPage, HOME_DIR, signedOut, VIDS_HOME, VIDS_NEW } from "./chrome.js";
 import { dropHead } from "./chain.js";
 import type { Job } from "./queue.js";
 
 export const UI = {
   editorUrl: /docs\.google\.com\/videos\/d\/([^/?#]+)/,
-  startDialog: "Como começar",
-  startAspect: { "16:9": "Criar um vídeo horizontal", "9:16": "Criar um vídeo no modo retrato", "1:1": "Criar um vídeo quadrado" },
-  startAiVideo: /^Criar vídeos com IA/,
-  rename: "Renomear",
-  newScene: "Nova cena (Ctrl+M)",
-  emptyScene: "Este cenário não tem objetos.",
-  aiVideoButton: "Gerar um vídeo com IA",
-  aiPanel: "Clipe de vídeo gerado com IA",
-  tabs: { create: "Criar", edit: "Editar", animate: "Animar", extend: "Estender" },
-  switchTab: /^Mudar para /,
-  switchConfirm: "Mudar",
-  ingredients: "Ingredientes",
-  addElements: "Adicionar avatar ou elementos",
-  upload: "Fazer upload",
-  browse: "Procurar",
-  attached: /^Remover (imagem|vídeo)/,
-  addImage: "Adicionar imagem",
-  addVideo: "Adicionar vídeo",
+  startDialog: "Getting started",
+  startAspect: { "16:9": "Landscape", "9:16": "Portrait", "1:1": "Square" },
+  startAiVideo: /^Create AI videos/,
+  rename: "Rename",
+  newScene: "New scene (Ctrl+M)",
+  emptyScene: "This scene has no objects.",
+  aiVideoButton: "Generate an AI video clip",
+  aiPanel: "AI video clip",
+  tabs: { create: "Create", edit: "Edit", animate: "Animate", extend: "Extend" },
+  switchTab: /^Switch to /,
+  switchConfirm: "Switch",
+  ingredients: "Ingredients",
+  addElements: "Add avatar or elements",
+  upload: "Upload",
+  browse: "Browse computer",
+  attached: /^Remove (image|video)/,
+  addImage: "Add image",
+  addVideo: "Add video",
   avatarButton: "Avatar",
-  avatarConfirm: "Selecione",
-  imageTerms: "Criar conteúdo com imagens no Workspace",
-  imageTermsAccept: "Concordo",
-  settings: /^Configurações de geração/,
-  duration: "Duração do vídeo",
-  aspectGroup: "Proporção",
-  aspectRadio: { "16:9": "Paisagem", "9:16": "Retrato" },
-  clear: "Limpar",
-  expand: "Abrir",
-  generate: "Gerar",
-  insert: "Inserir",
-  cancel: "Cancelar",
-  closePanel: "Fechar página lateral",
-  imageButton: "Gerar uma imagem",
-  imagePanel: "Gerar uma imagem",
-  imageAspectList: "Proporção",
-  imageAspect: { "1:1": /Quadrado 1:1/, "16:9": /Paisagem 16:9/, "9:16": /Retrato 9:16/ },
-  imageStyleList: "Adicionar um estilo",
-  imageCreate: "Criar",
-  imageItem: /^Criar imagem:/,
-  fileMenu: "Arquivo",
-  downloadMenu: /^Baixar/,
-  downloadMp4: /^Vídeo MP4/,
-  refusal: /não foi possível|tente novamente|cota|não consigo/i,
+  avatarConfirm: "Select",
+  imageTerms: "Create images in Workspace",
+  imageTermsAccept: "I agree",
+  settings: /^Generation settings/,
+  duration: "Video duration",
+  aspectGroup: "Aspect ratio",
+  aspectRadio: { "16:9": "Landscape", "9:16": "Portrait" },
+  clear: "Clear",
+  expand: /^Expand/,  // on existing projects the collapsed panel reveals an "Expand" button; on fresh docs it isn't needed
+  generate: "Generate",
+  insert: "Insert",
+  cancel: "Cancel",
+  closePanel: "Close side panel",
+  imageButton: "Generate an image",
+  imagePanel: "Generate an image",
+  imageAspectList: "Aspect ratio",
+  imageAspect: { "1:1": "Square 1:1", "16:9": "Landscape 16:9", "9:16": "Portrait 9:16" },
+  imageStyleList: "Add a style",
+  imageCreate: "Create",
+  imageItem: /^Create image:/,
+  fileMenu: "File",
+  downloadMenu: /^Download/,
+  downloadMp4: /^MP4 video/,
+  refusal: /failed|try again|quota|can't/gi,
 } as const;
 
-export const IMAGE_STYLES = ["Fotografia", "Fundo", "Arte vetorial", "Sketch", "Aquarela", "Cyberpunk", "Sem estilo"] as const;
+export const IMAGE_STYLES = ["Photography", "Background", "Vector Art", "Sketch", "Watercolor", "Cyberpunk", "None"] as const;
 export type ImageStyle = (typeof IMAGE_STYLES)[number];
 
-// The stock avatars in the Avatar dialog (Criar → Avatar), as listed there on 2026-10-28.
+// The stock avatars in the Avatar dialog (Create → Avatar), as listed there on 2026-12-06.
 export const AVATARS = [
   "Finley", "Sebastian", "Mia", "Levi", "Eleanor", "William", "Sofia", "Jamal", "Charlie", "Oliver", "Justice", "Jack", "Morgan",
-  "Olívia", "Tiago", "Adriano", "Caleb", "Emília", "Samir", "Leonardo", "Eric", "Jade", "Karen", "Amal", "Farah",
-  "Theodore", "Scarlett", "Winoa", "Reynold", "Avery", "Henry", "Harper", "Benjamin", "Evelyn", "Aden", "Alexis", "Kai", "Kevin", "Paul",
-  "Amélia", "Elijah", "Liam", "Lux", "River", "Martin", "Smith", "Joseph", "Aaron", "Alan", "Diego", "Lennon", "Rio", "Sue",
+  "Olivia", "Tiago", "Adriano", "Caleb", "Emilia", "Samir", "Leonardo", "Eric", "Jade", "Karen", "Amal", "Farah",
+  "Theodore", "Scarlett", "Winoa", "Reynolds", "Avery", "Henry", "Harper", "Benjamin", "Evelyn", "Aden", "Alexis", "Kai", "Kevin", "Paul",
+  "Amelia", "Elijah", "Liam", "Lux", "River", "Martin", "Smith", "Joseph", "Aaron", "Alan", "Diego", "Lennon", "Rio", "Sue",
 ];
 
 const MAX_CLIP_SECONDS = 10;
@@ -126,13 +126,14 @@ async function openProject(page: Page, project: string, aspect: "16:9" | "9:16" 
 async function dismissStartDialog(page: Page) {
   const dialog = page.getByRole("dialog", { name: UI.startDialog });
   if (await dialog.waitFor({ state: "visible", timeout: 5_000 }).then(() => true, () => false)) {
-    await dialog.getByRole("button", { name: "Fechar", exact: true }).click();
+    // Close button has aria-label="Close" (English UI)
+    await dialog.getByRole("button", { name: "Close" }).first().click();
   }
 }
 
 async function checkPage(page: Page) {
   if (signedOut(page)) throw new Error("The Vids Chrome window is signed out. Run `npm run login` and sign in to Google there by hand.");
-  await ensurePortuguese(page);
+  await ensureEnglish(page);
 }
 
 // ---------- status ----------
@@ -151,14 +152,14 @@ export async function getVidsState(): Promise<VidsState> {
     return { signed_in: false, page: page.url(), projects: listProjects(), hint: "Sign in to Google in the Vids Chrome window (npm run login), then call vids_status again." };
   }
   try {
-    await ensurePortuguese(page);
+    await ensureEnglish(page);
   } catch (err) {
     return { signed_in: true, page: page.url(), projects: listProjects(), hint: (err as Error).message };
   }
   return { signed_in: true, page: page.url(), projects: listProjects() };
 }
 
-// Titles in the account's "Vídeos recentes" list (docs-homescreen grid). Items carry no address, so they are opened
+// Titles in the account's "Recent videos" list (docs-homescreen grid). Items carry no address, so they are opened
 // by clicking the title.
 export async function listVideos(): Promise<string[]> {
   const page = await getVidsPage();
@@ -178,13 +179,14 @@ const tabPanel = (page: Page, tab: Tab) => aiPanel(page).getByRole("tabpanel", {
 async function startOwnScene(page: Page) {
   // A fresh document opens on an empty scene; anything else gets a new scene so each clip has its own.
   if (await page.getByText(UI.emptyScene).first().isVisible().catch(() => false)) return;
-  await page.getByRole("toolbar", { name: "Principal" }).getByRole("button", { name: UI.newScene }).click();
+  // English UI uses "Main" for the primary toolbar
+  await page.getByRole("toolbar", { name: "Main" }).getByRole("button", { name: UI.newScene }).click();
   await page.waitForTimeout(3000);
 }
 
-// Switching tabs while the panel holds a prompt or media asks first (2026-10-28): an unnamed dialog "Mudar para
-// Estender? ... Ao alternar, o comando e os elementos serão apagados." with "Não mostrar novamente" (left alone, it is
-// the user's preference), "Cancelar" and "Mudar". Every clip starts from a cleared panel anyway, so it is confirmed.
+// Switching tabs while the panel holds a prompt or media asks first: an unnamed dialog "Switch to Extend?
+// ... when switching, the prompt and elements will be erased." with "Don't show again" (left alone, it is
+// the user's preference), "Cancel" and "Switch". Every clip starts from a cleared panel anyway, so it is confirmed.
 async function confirmTabSwitch(page: Page) {
   const ask = page.getByRole("dialog").filter({ hasText: UI.switchTab });
   if (await ask.waitFor({ state: "visible", timeout: 2500 }).then(() => true, () => false)) {
@@ -202,8 +204,8 @@ async function openAiPanel(page: Page, tab: Tab) {
   await aiPanel(page).getByRole("tab", { name: UI.tabs[tab], exact: true }).click();
   await confirmTabSwitch(page);
   const panel = tabPanel(page, tab);
-  await panel.waitFor({ state: "visible" });
-  // After a generation the form folds away under the result; "Abrir" unfolds it, and must come before "Limpar".
+  await panel.waitFor({ state: "visible", timeout: 10_000 });
+  // After a generation the form folds away under the result; "Open" unfolds it, and must come before "Clear".
   const expand = aiPanel(page).getByRole("button", { name: UI.expand, exact: true });
   if (await expand.isVisible().catch(() => false)) {
     await expand.click();
@@ -216,11 +218,8 @@ async function openAiPanel(page: Page, tab: Tab) {
     await page.waitForTimeout(1500);
   }
   const box = panel.getByRole("textbox");
-  if ((await box.innerText().catch(() => "")).trim()) {
-    await box.click();
-    await page.keyboard.press("Control+A");
-    await page.keyboard.press("Delete");
-  }
+  // Contenteditable textbox has a span overlay; clear via evaluate to avoid click interception.
+  if (((await box.textContent().catch(() => "")) ?? "").trim()) await box.evaluate(el => { el.textContent = ""; });
 }
 
 async function chooseFile(page: Page, click: () => Promise<void>, timeout = UI_TIMEOUT_MS): Promise<FileChooser> {
@@ -233,8 +232,8 @@ async function chooseFile(page: Page, click: () => Promise<void>, timeout = UI_T
 type Upload = string | { name: string; mimeType: string; buffer: Buffer };
 const pickerFrame = (page: Page) => page.frames().find((f) => /docs\.google\.com\/picker/.test(f.url()));
 
-// Vids' upload buttons (Adicionar imagem, Adicionar vídeo, Ingredientes) open Google's file picker "Abrir um arquivo"
-// in an iframe (2026-10-28): option "Fazer upload" -> button "Procurar" -> the file chooser. The picker then closes
+// Vids' upload buttons (Add image, Add video, Ingredients) open Google's file picker "Open a file"
+// in an iframe (2026-10-28): option budttpproh -> button "Browse computer" -> the file chooser. The picker then closes
 // by itself. An older build opened the file chooser straight away, so that is still accepted.
 async function uploadThrough(page: Page, open: () => Promise<void>, file: Upload) {
   const direct = page.waitForEvent("filechooser", { timeout: 6000 });
@@ -280,7 +279,7 @@ async function asPngOrJpg(page: Page, file: string): Promise<string | { name: st
 
 async function attachReferences(page: Page, files: string[]) {
   const panel = tabPanel(page, "create");
-  const remove = panel.getByRole("button", { name: /^Remover imagem/ });
+  const remove = panel.getByRole("button", { name: /^Remove image/ });
   for (let i = 0; i < 5 && (await remove.count()) > 0; i++) {
     await remove.first().click();
     await page.waitForTimeout(800);
@@ -295,22 +294,22 @@ async function attachReferences(page: Page, files: string[]) {
         await panel.getByRole("group", { name: UI.addElements }).getByRole("button", { name: UI.upload, exact: true }).click();
       }
     };
-    const before = await panel.getByRole("button", { name: /^Remover imagem/ }).count();
+    const before = await panel.getByRole("button", { name: /^Remove image/ }).count();
     await uploadThrough(page, async () => {
       await open();
       if (first) await acceptTermsIfAsked(page, open);
     }, await asPngOrJpg(page, file));
-    // Each attached ingredient shows as "@ImagemN" in the prompt (2026-10-22) and gets its own "Remover imagem".
+    // Each attached ingredient shows as "@ImageN" in the prompt (2026-10-22) and gets its own "Remove image".
     await panel
-      .getByText(`@Imagem${index + 1}`)
-      .or(panel.getByRole("button", { name: /^Remover imagem/ }).nth(before))
+      .getByText(`@Image${index + 1}`)
+      .or(panel.getByRole("button", { name: /^Remove image/ }).nth(before))
       .first()
       .waitFor({ state: "visible", timeout: 60_000 });
   }
 }
 
-// Animar ("Adicionar imagem"), Editar and Estender ("Adicionar vídeo"). Once attached the panel shows the upload's
-// preview and "Remover imagem" (checked on Animar 2026-10-28); a video takes longer to process.
+// Animate ("Add image"), Edit and Extend ("Add video"). Once attached the panel shows the upload's
+// preview and "Remove image" (Checked on Animate); a video takes longer to process.
 async function attachMedia(page: Page, tab: Tab, button: string, file: Upload) {
   const panel = tabPanel(page, tab);
   const add = panel.getByRole("button", { name: button });
@@ -324,7 +323,7 @@ async function attachMedia(page: Page, tab: Tab, button: string, file: Upload) {
 
 async function pickAvatar(page: Page, name: string) {
   await tabPanel(page, "create").getByRole("button", { name: UI.avatarButton, exact: true }).click();
-  const dialog = page.getByRole("dialog").filter({ hasText: "Avatares" });
+  const dialog = page.getByRole("dialog").filter({ hasText: "Avatars" });
   await dialog.waitFor({ state: "visible" });
   const radio = dialog.getByRole("radio", { name: new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}:`, "i") }).first();
   if (!(await radio.count())) throw new Error(`No Vids avatar called "${name}". Stock avatars: ${AVATARS.join(", ")}.`);
@@ -335,11 +334,12 @@ async function pickAvatar(page: Page, name: string) {
 
 async function configureClip(page: Page, tab: Tab, opts: { aspect?: "16:9" | "9:16"; seconds?: number; resolution?: "720p" | "1080p" }) {
   const settings = tabPanel(page, tab).getByRole("button", { name: UI.settings });
+  await settings.waitFor({ state: "visible", timeout: 10_000 });
   const summary = (await settings.getAttribute("aria-label")) ?? "";
   const seconds = opts.seconds === undefined ? undefined : Math.min(Math.max(Math.round(opts.seconds), MIN_CLIP_SECONDS), MAX_CLIP_SECONDS);
   const wantAspect = opts.aspect ? UI.aspectRadio[opts.aspect] : undefined;
   const ok =
-    (!wantAspect || summary.includes(wantAspect)) && (seconds === undefined || summary.includes(`${seconds} segundos`)) && (!opts.resolution || summary.includes(opts.resolution));
+    (!wantAspect || summary.includes(wantAspect)) && (seconds === undefined || summary.includes(`${seconds} second${seconds === 1 ? "" : "s"}`)) && (!opts.resolution || summary.includes(opts.resolution));
   if (ok) return;
   await settings.click();
   // The settings popover is drawn outside the panel in the DOM, so its controls are looked up page-wide.
@@ -364,9 +364,8 @@ async function configureClip(page: Page, tab: Tab, opts: { aspect?: "16:9" | "9:
 
 async function typePrompt(page: Page, tab: Tab, prompt: string) {
   const box = tabPanel(page, tab).getByRole("textbox");
-  await box.click();
-  await page.keyboard.press("Control+End");
-  await page.keyboard.insertText(prompt);
+  // Contenteditable textbox has a span overlay; use fill() to avoid click interception
+  await box.fill(prompt);
 }
 
 const OLD = "data-vids-mcp-old";
@@ -375,7 +374,7 @@ const newInsert = (page: Page) => inserts(page).and(page.locator(`:not([${OLD}])
 
 class ClipTimeout extends Error {}
 
-// A clip is ready once the progress bar has come and gone and an "Inserir" appeared that was not there before.
+// A clip is ready once the progress bar has come and gone and an "Insert" appeared that was not there before.
 async function waitForClip(page: Page, job: Job, before: number) {
   const panel = aiPanel(page);
   const bar = panel.getByRole("progressbar");
@@ -416,7 +415,7 @@ async function saveUrl(page: Page, url: string, target: string): Promise<void> {
   writeFileSync(target, Buffer.from(b64, "base64"));
 }
 
-// Arquivo → Baixar → Vídeo MP4: the whole document, rendered by Vids.
+// File → Download → MP4 video: the whole document, rendered by Vids.
 export async function exportMp4(page: Page, target: string): Promise<string> {
   const download = page.waitForEvent("download", { timeout: EXPORT_TIMEOUT_MS });
   download.catch(() => {});
@@ -459,7 +458,7 @@ async function makeClip(job: Job): Promise<string> {
   step("opening the project video");
   await openProject(page, p.project, p.aspect_ratio === "9:16" ? "9:16" : "16:9");
   await startOwnScene(page);
-  step(`opening Vídeo com IA → ${UI.tabs[tab]}`);
+  step(`opening AI Video panel → ${UI.tabs[tab]}`);
   await openAiPanel(page, tab);
 
   if (tab === "edit") {
@@ -523,7 +522,7 @@ async function makeClip(job: Job): Promise<string> {
       await saveUrl(page, url, target);
       return target;
     }
-    // Estender returns source + continuation in one file: keep that whole take as -full, and the new part alone as the clip.
+    // Extend returns source + continuation in one file: keep that whole take as -full, and the new part alone as the clip.
     const full = join(p.output_dir, `${p.file_stem}-full.mp4`);
     await saveUrl(page, url, full);
     step("cutting the new part away from the source clip");
@@ -559,7 +558,7 @@ async function imageSources(page: Page): Promise<string[]> {
   return srcs.filter((s) => s.startsWith("http"));
 }
 
-// "Gerar uma imagem" takes text, a shape and a style only: Vids accepts no reference picture for stills.
+// "Generate an image" takes text, a shape and a style only: Vids accepts no reference picture for stills.
 async function makeImage(job: Job, prompt: string, stem: string): Promise<string> {
   const p = job.params;
   const page = await getVidsPage();
@@ -572,7 +571,7 @@ async function makeImage(job: Job, prompt: string, stem: string): Promise<string
 
   await panel.getByRole("listbox", { name: UI.imageAspectList }).click();
   await page.getByRole("menuitemradio", { name: UI.imageAspect[(p.aspect_ratio as "1:1" | "16:9" | "9:16") ?? "16:9"] ?? UI.imageAspect["16:9"] }).click();
-  const style = p.image_style ?? "Sem estilo";
+  const style = p.image_style ?? "None";
   const styleList = panel.getByRole("listbox", { name: UI.imageStyleList });
   if (!(await styleList.getByRole("option", { name: new RegExp(`: ${style}$`) }).count())) {
     await styleList.click();
@@ -586,7 +585,7 @@ async function makeImage(job: Job, prompt: string, stem: string): Promise<string
   await page.keyboard.press("Control+A");
   await page.keyboard.press("Delete");
   await page.keyboard.insertText(prompt.trim());
-  // "Criar" only enables after a real keystroke.
+  // "Create" only enables after a real keystroke.
   await page.keyboard.type(" ");
   job.progress = "drawing the image";
   await panel.getByRole("button", { name: UI.imageCreate, exact: true }).click();
@@ -681,7 +680,7 @@ export function rememberCharacter(name: string, look: string) {
 
 const CAST_PROJECT = "_cast";
 
-// `describe`: Vids draws the portrait (Gerar uma imagem, in a video kept for the cast). `image`: a picture you have.
+// `describe`: Vids draws the portrait (Generate an image, in a video kept for the cast). `image`: a picture you have.
 export async function createCharacter(
   a: { name: string; describe?: string; image?: string; aspect_ratio?: "16:9" | "9:16" | "1:1"; style?: ImageStyle },
   outputRoot: string,
